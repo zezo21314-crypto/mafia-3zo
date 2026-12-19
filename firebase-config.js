@@ -3,10 +3,10 @@
 // وحطها مكان الكلمات اللي فيها PASTE (خلّ علامات التنصيص " " زي ما هي)
 
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+   apiKey: "AIzaSyClO0fdoxfYEfW4p4INVEm2-cRr7SV74oA",
+  authDomain: "mafia-3zo.firebaseapp.com",
+  projectId: "mafia-3zo",
+  storageBucket: "mafia-3zo.firebasestorage.app",
+  messagingSenderId: "911084734995",
+  appId: "1:911084734995:web:28da8a34ab988b729a0de6"
 };
