@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /rooms/{code} {
+      allow read: if signedIn();
+
+      // creating a room: you become its host
+      allow create: if signedIn() && request.resource.data.host == request.auth.uid;
+
+      // only the host runs the game; a player in the room may take over as host;
+      // a room older than a day can be reused by a new host
+      allow update: if signedIn() && (
+        (resource.data.host == request.auth.uid)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['host', 'hostName'])
+            && request.resource.data.host == request.auth.uid
+            && exists(/databases/$(database)/documents/rooms/$(code)/players/$(request.auth.uid)))
+        || (request.time.toMillis() - resource.data.created > 86400000
+            && request.resource.data.host == request.auth.uid)
+      );
+
+      // each player writes only their own entry; the host can remove a player
+      match /players/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/rooms/$(code)).data.host == request.auth.uid);
+      }
+
+      // night choices: each player writes only their own
+      match /acts/{uid} {
+        allow read: if signedIn();
+        allow write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+  }
+}
